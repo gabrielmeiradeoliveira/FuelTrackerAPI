@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fueltracker-postgres
+    environment:
+      POSTGRES_USER: fueltracker
+      POSTGRES_PASSWORD: fueltracker_password
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - fueltracker-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fueltracker -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fueltracker-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=fuel_tracker;Username=fueltracker;Password=fueltracker_password
+      Jwt__Issuer: FuelTrackerAPI
+      Jwt__Audience: FuelTrackerAPI
+      Jwt__Key: change-this-docker-jwt-key-with-at-least-32-characters
+      Jwt__ExpiresInMinutes: 120
+      Encryption__Key: change-this-docker-encryption-key
+      Database__RunMigrations: true
+    ports:
+      - "5137:8080"
+
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: test-runner
+    container_name: fueltracker-tests
+    profiles:
+      - tests
+    environment:
+      ASPNETCORE_ENVIRONMENT: Testing
+
+volumes:
+  fueltracker-postgres-data:

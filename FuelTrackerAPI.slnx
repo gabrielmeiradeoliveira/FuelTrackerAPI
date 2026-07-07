@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FuelTrackerAPI/FuelTrackerAPI.csproj" />
+  <Project Path="FuelTrackerAPI.Tests/FuelTrackerAPI.Tests.csproj" />
+</Solution>
