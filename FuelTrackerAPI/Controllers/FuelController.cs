@@ -62,7 +62,7 @@ public class FuelController(IFuelService fuelService, IVehicleService vehicleSer
             return NotFound();
         }
 
-        if (!await CanAccessVehicle(fuel.VehicleId))
+        if (!await CanAccessVehicle(fuel.VehicleId) || !await CanAccessVehicle(request.VehicleId))
         {
             return Forbid();
         }

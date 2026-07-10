@@ -1,9 +1,6 @@
-**/bin/
-**/obj/
-.git/
-.vs/
-.agents/
-.codex/
-Dockerfile
-docker-compose*.yml
-README.md
+.env
+.env.*
+.git
+.vs
+**/bin
+**/obj

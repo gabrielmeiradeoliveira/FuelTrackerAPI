@@ -14,14 +14,16 @@ public sealed class FuelTrackerApiFactory : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseEnvironment("Testing");
         builder.ConfigureAppConfiguration((_, configurationBuilder) =>
         {
+            configurationBuilder.Sources.Clear();
             configurationBuilder.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Database:RunMigrations"] = "false",
-                ["Jwt:Issuer"] = "FuelTrackerAPI",
-                ["Jwt:Audience"] = "FuelTrackerAPI",
-                ["Jwt:Key"] = "change-this-development-jwt-key-with-at-least-32-characters",
+                ["Jwt:Issuer"] = "FuelTrackerAPI.Tests",
+                ["Jwt:Audience"] = "FuelTrackerAPI.Tests",
+                ["Jwt:Key"] = "test-only-jwt-key-with-at-least-32-bytes",
                 ["Jwt:ExpiresInMinutes"] = "120",
                 ["Encryption:Key"] = "integration-test-encryption-key"
             });
@@ -53,6 +55,15 @@ public sealed class FuelTrackerApiFactory : WebApplicationFactory<Program>
                     Name = "User",
                     Email = "user@test.local",
                     PasswordHash = passwordHasher.Hash("user123"),
+                    Role = FuelTrackerAPI.Enums.UserRoleEnum.User,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Id = TestUsers.OtherUserId,
+                    Name = "Other User",
+                    Email = "other@test.local",
+                    PasswordHash = passwordHasher.Hash("other-user-password"),
                     Role = FuelTrackerAPI.Enums.UserRoleEnum.User,
                     CreatedAt = DateTime.UtcNow
                 }

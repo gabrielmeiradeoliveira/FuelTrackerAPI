@@ -5,7 +5,10 @@ using FuelTrackerAPI.Security;
 
 namespace FuelTrackerAPI.Services;
 
-public sealed class UserService(IUserRepository userRepository, IPasswordHasher passwordHasher) : IUserService
+public sealed class UserService(
+    IUserRepository userRepository,
+    IPasswordHasher passwordHasher,
+    IEncryptionService encryptionService) : IUserService
 {
     public async Task<IEnumerable<UserResponseDto>> GetAllAsync()
     {
@@ -25,10 +28,10 @@ public sealed class UserService(IUserRepository userRepository, IPasswordHasher 
     {
         var user = new User
         {
-            Name = dto.Name,
-            Email = dto.Email,
+            Name = dto.Name.Trim(),
+            Email = dto.Email.Trim(),
             PasswordHash = passwordHasher.Hash(dto.Password),
-            CpfEncrypted = dto.CpfEncrypted,
+            CpfEncrypted = string.IsNullOrWhiteSpace(dto.Cpf) ? null : encryptionService.Encrypt(dto.Cpf),
             Role = dto.Role
         };
 
@@ -44,9 +47,9 @@ public sealed class UserService(IUserRepository userRepository, IPasswordHasher 
             return false;
         }
 
-        user.Name = dto.Name;
-        user.Email = dto.Email;
-        user.CpfEncrypted = dto.CpfEncrypted;
+        user.Name = dto.Name.Trim();
+        user.Email = dto.Email.Trim();
+        user.CpfEncrypted = string.IsNullOrWhiteSpace(dto.Cpf) ? null : encryptionService.Encrypt(dto.Cpf);
         user.Role = dto.Role;
 
         if (!string.IsNullOrWhiteSpace(dto.Password))

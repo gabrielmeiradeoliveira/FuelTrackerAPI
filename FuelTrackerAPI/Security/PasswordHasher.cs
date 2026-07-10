@@ -7,6 +7,7 @@ public sealed class PasswordHasher : IPasswordHasher
     private const int SaltSize = 16;
     private const int HashSize = 32;
     private const int Iterations = 100_000;
+    private const int MaxIterations = 600_000;
 
     public string Hash(string password)
     {
@@ -25,10 +26,28 @@ public sealed class PasswordHasher : IPasswordHasher
             return false;
         }
 
-        var salt = Convert.FromBase64String(parts[1]);
-        var expectedHash = Convert.FromBase64String(parts[2]);
-        var actualHash = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, expectedHash.Length);
+        if (iterations < Iterations || iterations > MaxIterations)
+        {
+            return false;
+        }
 
-        return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
+        try
+        {
+            var salt = Convert.FromBase64String(parts[1]);
+            var expectedHash = Convert.FromBase64String(parts[2]);
+
+            if (salt.Length != SaltSize || expectedHash.Length != HashSize)
+            {
+                return false;
+            }
+
+            var actualHash = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, HashSize);
+
+            return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 }
